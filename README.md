@@ -12,6 +12,8 @@ Termux's Node.js. It is experimental and currently targets **DSH 0.3.0-rc.2**.
 - Termux package: `dsh-termux@0.3.0-rc.2-termux.1`
 - Node.js: `24.23.0` (`nodejs-lts` in Termux)
 - Android: arm64, API 24+, NDK r29
+- Tested on Termux/Android 12: `dsh --version`, `dsh web` HTTP 200, and all
+  bundled native modules (see [tests/RESULTS.md](tests/RESULTS.md))
 
 This is **not** an official DeepSeek build. Upstream DSH 0.3 is still a release
 candidate.
@@ -44,6 +46,9 @@ npm i -g ./dsh-termux-0.3.0-rc.2-termux.1.tgz
 dsh --version
 dsh web
 ```
+
+The package ships a `bin/dsh` wrapper using `/system/bin/sh`, because stock
+Android does not provide `/usr/bin/env` for the upstream shebang.
 
 The tarball bundles the full dependency tree and the Android native modules, so
 installation does not fetch packages from the network.

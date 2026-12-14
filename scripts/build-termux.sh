@@ -35,7 +35,10 @@ cat > "$BUILD_ROOT/package.json" <<JSON
   "name": "dsh-termux-build",
   "private": true,
   "dependencies": {
-    "@deepseek-ai/dsh": "$UPSTREAM_VERSION"
+    "@deepseek-ai/dsh": "$UPSTREAM_VERSION",
+    "@deepseek-ai/dsh-session-query": "$UPSTREAM_VERSION",
+    "@deepseek-ai/dsh-bash-local": "$UPSTREAM_VERSION",
+    "@deepseek-ai/dsh-llm-deepseek": "$UPSTREAM_VERSION"
   }
 }
 JSON
@@ -70,13 +73,16 @@ node "$ROOT/scripts/patch-dsh.mjs" "$PACKAGE_DIR"
 
 echo "[4/9] Fetching Node headers and node-addon-api"
 NODE_HEADERS="$BUILD_ROOT/node-headers"
+rm -rf "$NODE_HEADERS" "$BUILD_ROOT/headers-download" "$BUILD_ROOT/naa-download" "$BUILD_ROOT/node-addon-api"
+mkdir -p "$BUILD_ROOT/headers-download" "$BUILD_ROOT/naa-download"
 curl -fsSL "https://nodejs.org/download/release/v${NODE_TARGET_VERSION}/node-v${NODE_TARGET_VERSION}-headers.tar.gz" \
-  | tar -xz -C "$BUILD_ROOT"
-mv "$BUILD_ROOT/node-v${NODE_TARGET_VERSION}" "$NODE_HEADERS"
+  | tar -xz -C "$BUILD_ROOT/headers-download"
+mv "$BUILD_ROOT/headers-download/node-v${NODE_TARGET_VERSION}" "$NODE_HEADERS"
 
 curl -fsSL "https://registry.npmjs.org/node-addon-api/-/node-addon-api-8.9.0.tgz" \
-  | tar -xz -C "$BUILD_ROOT"
-mv "$BUILD_ROOT/package" "$BUILD_ROOT/node-addon-api"
+  | tar -xz -C "$BUILD_ROOT/naa-download"
+mv "$BUILD_ROOT/naa-download/package" "$BUILD_ROOT/node-addon-api"
+rm -rf "$BUILD_ROOT/headers-download" "$BUILD_ROOT/naa-download"
 
 echo "[5/9] Building koffi for Android arm64"
 KOFFI="$PACKAGE_DIR/node_modules/koffi"
@@ -143,9 +149,11 @@ file "$KOFFI/build/koffi/android_arm64/koffi.node" | grep -F "ARM aarch64"
 file "$PACKAGE_DIR/node_modules/node-addon-require-builtin/build/napi/napi-v9-android-arm64/require_builtin.node" | grep -F "ARM aarch64"
 file "$PACKAGE_DIR/node_modules/@deepseek-ai/node-addon-system-android-arm64/bin/system.node" | grep -F "ARM aarch64"
 
-(cd "$PACKAGE_DIR" && npm pack --pack-destination "$OUTPUT_DIR")
+(cd "$BUILD_ROOT" && tar -czf "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" package)
 tar -tzf "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" \
   | grep -Fx "package/node_modules/node-pty/prebuilds/android-arm64/pty.node"
+tar -tzf "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" \
+  | grep -Fx "package/node_modules/@deepseek-ai/dsh-session-query/package.json"
 (cd "$OUTPUT_DIR" && sha256sum "dsh-termux-${TERMUX_VERSION}.tgz" > "dsh-termux-${TERMUX_VERSION}.tgz.sha256")
 cp "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" "$OUTPUT_DIR/dsh-termux.tgz"
 printf '%s\n' "$UPSTREAM_VERSION" > "$OUTPUT_DIR/upstream-version.txt"

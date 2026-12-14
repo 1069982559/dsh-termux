@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const [root, packageVersion] = process.argv.slice(2);
@@ -12,7 +12,7 @@ const manifestPath = join(root, "package.json");
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 manifest.name = "dsh-termux";
 manifest.version = packageVersion;
-manifest.bin = { ...manifest.bin, dsh: "lib/bin.js", "dsh-termux": "lib/bin.js" };
+manifest.bin = { dsh: "bin/dsh", "dsh-termux": "bin/dsh" };
 delete manifest.scripts;
 
 const packageDirectories = [];
@@ -45,6 +45,7 @@ for (const required of [
   "sharp",
   "@img/sharp-wasm32",
   "node-addon-require-builtin",
+  "node-addon-require-builtin-android-arm64",
   "@deepseek-ai/node-addon-system-android-arm64",
 ]) {
   if (!dependencies.includes(required)) {
@@ -52,6 +53,19 @@ for (const required of [
   }
 }
 manifest.bundledDependencies = dependencies;
+
+const wrapperPath = join(root, "bin", "dsh");
+await mkdir(join(root, "bin"), { recursive: true });
+await writeFile(wrapperPath, `#!/system/bin/sh
+set -e
+self=$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")
+dir=$(dirname "$self")
+if command -v node >/dev/null 2>&1; then
+  exec node "$dir/../lib/bin.js" "$@"
+fi
+exec "\${PREFIX:-/data/data/com.termux/files/usr}/bin/node" "$dir/../lib/bin.js" "$@"
+`);
+await chmod(wrapperPath, 0o755);
 
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`prepared ${manifest.name}@${manifest.version} with ${dependencies.length} bundled dependencies`);

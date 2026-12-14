@@ -25,18 +25,28 @@ the build instead of silently producing an unpatched tarball.
    accepts the `android` platform.
 7. **sharp WASM runtime** — Sharp has no Android native package.
    `@img/sharp-wasm32` is bundled and sharp's built-in fallback uses it.
-8. **session publication without hard links** — Android application sandboxes
+8. **missing rc.2 packages** — the published `@deepseek-ai/dsh@0.3.0-rc.2`
+   dependency set does not pull `dsh-session-query`, `dsh-bash-local` or
+   `dsh-llm-deepseek`. They are installed explicitly so session queries, the
+   local bash backend and the DeepSeek LLM provider activate.
+9. **session publication without hard links** — Android application sandboxes
    reject `link(2)` with `EACCES`. JSONL session initial publication uses a
    same-directory `rename(2)` on Android and keeps hard links elsewhere.
-9. **Termux bash default** — DSH 0.3 defaults its local terminal to `/bin/bash`;
-   the package uses `$PREFIX/bin/bash` when `PREFIX` is set.
-10. **HMR startup guard** — Older launchers require `--expose-internals` for the
+10. **Termux bash default** — DSH 0.3 defaults its local terminal to `/bin/bash`;
+    the package uses `$PREFIX/bin/bash` when `PREFIX` is set.
+11. **Termux-safe CLI launcher** — upstream `lib/bin.js` starts with
+    `#!/usr/bin/env node`, which stock Android does not provide. The package
+    ships a `bin/dsh` wrapper using `/system/bin/sh` and resolves `node` from
+    `PATH` (falling back to `$PREFIX/bin/node`).
+12. **HMR startup guard** — Older launchers require `--expose-internals` for the
     optional patch-file watcher. If that watcher is present it is gated on the
     flag; current 0.3 launchers are accepted without the patch.
 
-## Not yet covered
+## Verified
 
 - SQLite session persistence uses Node's built-in `node:sqlite`.
-- `link(2)` fallbacks in attachment and SQLite publication paths need runtime
-  validation on a real Termux installation.
+- Sharp uses `@img/sharp-wasm32`; `@img/colour` is retained because it is a
+  JavaScript dependency of sharp, not a platform binary.
+- Native module smoke tests pass on Termux/Android 12; see
+  [tests/RESULTS.md](tests/RESULTS.md).
 - Sandbox backends (bubblewrap/Landlock) are not available on stock Termux.

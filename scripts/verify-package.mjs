@@ -15,11 +15,15 @@ if (manifest.name !== "dsh-termux" || manifest.version !== expectedVersion) {
 
 const required = [
   "lib/bin.js",
+  "bin/dsh",
   "node_modules/node-pty/prebuilds/android-arm64/pty.node",
   "node_modules/koffi/build/koffi/android_arm64/koffi.node",
-  "node_modules/@img/sharp-wasm32/sharp.node",
-  "node_modules/node-addon-require-builtin/build/napi/napi-v9-android-arm64/require_builtin.node",
+  "node_modules/@img/sharp-wasm32/index.cjs",
+  "node_modules/node-addon-require-builtin-android-arm64/require_builtin.node",
   "node_modules/@deepseek-ai/node-addon-system-android-arm64/bin/system.node",
+  "node_modules/@deepseek-ai/dsh-session-query/package.json",
+  "node_modules/@deepseek-ai/dsh-bash-local/package.json",
+  "node_modules/@deepseek-ai/dsh-llm-deepseek/package.json",
 ];
 for (const relativePath of required) {
   await access(join(root, relativePath));

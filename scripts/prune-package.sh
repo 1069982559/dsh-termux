@@ -6,11 +6,11 @@ MODULES="$PACKAGE_DIR/node_modules"
 
 # Sharp is loaded from WASM on Android. Keep only the WASM fallback package.
 find "$MODULES/@img" -mindepth 1 -maxdepth 1 -type d \
-  ! -name 'sharp-wasm32' -exec rm -rf {} + 2>/dev/null || true
+  ! -name 'sharp-wasm32' ! -name 'colour' -exec rm -rf {} + 2>/dev/null || true
 
 # Native packages are provided locally for Android; remove other-platform prebuilds.
 find "$MODULES" -mindepth 1 -maxdepth 1 -type d \
-  \( -name 'node-addon-require-builtin-*' -o -name '@koromix' \) \
+  \( -name 'node-addon-require-builtin-*' ! -name 'node-addon-require-builtin-android-arm64' -o -name '@koromix' \) \
   -exec rm -rf {} + 2>/dev/null || true
 find "$MODULES/@deepseek-ai" -mindepth 1 -maxdepth 1 -type d \
   -name 'node-addon-system-*' ! -name 'node-addon-system-android-arm64' \

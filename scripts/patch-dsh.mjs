@@ -91,6 +91,26 @@ await replaceOnce(
   "koffi: resolve Node-API symbols at module load time on Android",
 );
 
+await replaceOnce(
+  "node_modules/koffi/src/koffi/CMakeLists.txt",
+  `if(UNIX AND NOT APPLE)
+    set(CMAKE_C_FLAGS "\${CMAKE_C_FLAGS} -D_FILE_OFFSET_BITS=64")
+    set(CMAKE_CXX_FLAGS "\${CMAKE_CXX_FLAGS} -D_FILE_OFFSET_BITS=64")
+    set(CMAKE_SHARED_LINKER_FLAGS "\${CMAKE_SHARED_LINKER_FLAGS} -z noexecstack")
+endif()`,
+  `if(UNIX AND NOT APPLE)
+    set(CMAKE_C_FLAGS "\${CMAKE_C_FLAGS} -D_FILE_OFFSET_BITS=64")
+    set(CMAKE_CXX_FLAGS "\${CMAKE_CXX_FLAGS} -D_FILE_OFFSET_BITS=64")
+    set(CMAKE_SHARED_LINKER_FLAGS "\${CMAKE_SHARED_LINKER_FLAGS} -z noexecstack")
+endif()
+
+if(ANDROID)
+    string(REPLACE "-Wl,--no-undefined " "" CMAKE_SHARED_LINKER_FLAGS "\${CMAKE_SHARED_LINKER_FLAGS}")
+    string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,--unresolved-symbols=ignore-all")
+endif()`,
+  "koffi: override NDK --no-undefined for Node-API imports",
+);
+
 const sessionJsonlPath = "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js";
 await replaceOnce(
   sessionJsonlPath,

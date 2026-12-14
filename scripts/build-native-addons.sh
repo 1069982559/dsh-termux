@@ -34,6 +34,9 @@ SOURCES=(
   "$NARB_SRC/src/debug_trace.cc"
   "$NARB_SRC/src/native_types.cc"
   "$NARB_SRC/src/runtime_symbol.cc"
+  "$NARB_SRC/src/runtime_context/embedder_data.cc"
+  "$NARB_SRC/src/runtime_context/runtime_profile.cc"
+  "$NARB_SRC/src/runtime_context/runtime_profile_napi.cc"
   "$NARB_SRC/src/runtime_context/helper.cc"
   "$NARB_SRC/src/runtime_context/platform.cc"
   "$NARB_SRC/src/runtime_context/darwin_arm64.cc"
@@ -70,6 +73,22 @@ SOURCES=(
   -Wl,--unresolved-symbols=ignore-all \
   "${SOURCES[@]}" \
   -o "$OUT"
+
+REQUIRE_VERSION="$(node -p "require('$PACKAGE_DIR/node_modules/node-addon-require-builtin/package.json').version")"
+REQUIRE_PKG="$PACKAGE_DIR/node_modules/node-addon-require-builtin-android-arm64"
+mkdir -p "$REQUIRE_PKG"
+cp "$OUT" "$REQUIRE_PKG/require_builtin.node"
+cat > "$REQUIRE_PKG/package.json" <<JSON
+{
+  "name": "node-addon-require-builtin-android-arm64",
+  "version": "$REQUIRE_VERSION",
+  "description": "Android arm64 N-API prebuilt for node-addon-require-builtin",
+  "type": "commonjs",
+  "main": "require_builtin.node",
+  "files": ["require_builtin.node"],
+  "license": "MIT"
+}
+JSON
 
 echo "  node-addon-system: compiling Android flock binding"
 SYSTEM_SRC="$PACKAGE_DIR/node_modules/@deepseek-ai/node-addon-system"
