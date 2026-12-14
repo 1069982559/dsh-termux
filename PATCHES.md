@@ -1,0 +1,42 @@
+# Android / Termux patches
+
+Applied to a fresh `@deepseek-ai/dsh` npm install before packing. Every source
+replacement is guarded by an exact match assertion; an upstream refactor fails
+the build instead of silently producing an unpatched tarball.
+
+1. **koffi statx fallback** — Android defines `__linux__`, but Bionic's `statx`
+   declarations conflict with koffi's Linux branch. Android is excluded so the
+   existing `fstatat`/`fstat` implementation is used.
+2. **koffi command helper** — Bionic only exposes the required `posix_spawn`
+   file actions from API 28. The helper is disabled with `ENOSYS` below API 28;
+   DSH's FFI path does not call it.
+3. **koffi native build** — Compiled with NDK r29, API 24, arm64 and the shared
+   C++ runtime. Node-API symbols are intentionally left unresolved so Android's
+   loader binds them from the Node process.
+4. **node-pty native build** — Cross-compiled with node-gyp and the NDK, then
+   copied to `prebuilds/android-arm64/pty.node`. The Linux-only `-lutil` link is
+   disabled because Android provides PTY APIs through Bionic.
+5. **node-addon-require-builtin** — The npm tarball has no Android binary and no
+   source. The vendored N-API source (upstream 0.1.9 tree, used by the 0.1.10
+   entry package) is compiled for `android-arm64`.
+6. **node-addon-system flock** — The package only ships a JavaScript error for
+   Android. `src/flock.c` is compiled to
+   `@deepseek-ai/node-addon-system-android-arm64/bin/system.node`; `flock.js`
+   accepts the `android` platform.
+7. **sharp WASM runtime** — Sharp has no Android native package.
+   `@img/sharp-wasm32` is bundled and sharp's built-in fallback uses it.
+8. **session publication without hard links** — Android application sandboxes
+   reject `link(2)` with `EACCES`. JSONL session initial publication uses a
+   same-directory `rename(2)` on Android and keeps hard links elsewhere.
+9. **Termux bash default** — DSH 0.3 defaults its local terminal to `/bin/bash`;
+   the package uses `$PREFIX/bin/bash` when `PREFIX` is set.
+10. **HMR startup guard** — Older launchers require `--expose-internals` for the
+    optional patch-file watcher. If that watcher is present it is gated on the
+    flag; current 0.3 launchers are accepted without the patch.
+
+## Not yet covered
+
+- SQLite session persistence uses Node's built-in `node:sqlite`.
+- `link(2)` fallbacks in attachment and SQLite publication paths need runtime
+  validation on a real Termux installation.
+- Sandbox backends (bubblewrap/Landlock) are not available on stock Termux.

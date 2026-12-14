@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+
+import { access, readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const [root, expectedVersion] = process.argv.slice(2);
+if (!root || !expectedVersion) {
+  throw new Error("usage: verify-package.mjs <package-directory> <expected-version>");
+}
+
+const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+if (manifest.name !== "dsh-termux" || manifest.version !== expectedVersion) {
+  throw new Error(`unexpected package identity ${manifest.name}@${manifest.version}`);
+}
+
+const required = [
+  "lib/bin.js",
+  "node_modules/node-pty/prebuilds/android-arm64/pty.node",
+  "node_modules/koffi/build/koffi/android_arm64/koffi.node",
+  "node_modules/@img/sharp-wasm32/sharp.node",
+  "node_modules/node-addon-require-builtin/build/napi/napi-v9-android-arm64/require_builtin.node",
+  "node_modules/@deepseek-ai/node-addon-system-android-arm64/bin/system.node",
+];
+for (const relativePath of required) {
+  await access(join(root, relativePath));
+}
+
+const checks = [
+  [join("node_modules", "koffi", "lib", "native", "base", "base.cc"), "defined(__ANDROID__)"],
+  [join("node_modules", "koffi", "lib", "native", "base", "base.cc"), "__ANDROID_API__ < 28"],
+  [join("node_modules", "koffi", "src", "koffi", "CMakeLists.txt"), "--unresolved-symbols=ignore-all"],
+  [join("node_modules", "@deepseek-ai", "dsh-session-persistence-jsonl", "lib", "index.js"), 'process.platform === "android"'],
+  [join("node_modules", "@deepseek-ai", "node-addon-system", "lib", "flock.js"), "platform !== 'android'"],
+  [join("node_modules", "@deepseek-ai", "dsh-terminal-bash", "lib", "index.js"), "process.env.PREFIX"],
+];
+for (const [relativePath, needle] of checks) {
+  const source = await readFile(join(root, relativePath), "utf8");
+  if (!source.includes(needle)) throw new Error(`missing patch marker in ${relativePath}`);
+}
+
+console.log(`verified ${manifest.name}@${manifest.version}`);

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PACKAGE_DIR="$1"
+MODULES="$PACKAGE_DIR/node_modules"
+
+# Sharp is loaded from WASM on Android. Keep only the WASM fallback package.
+find "$MODULES/@img" -mindepth 1 -maxdepth 1 -type d \
+  ! -name 'sharp-wasm32' -exec rm -rf {} + 2>/dev/null || true
+
+# Native packages are provided locally for Android; remove other-platform prebuilds.
+find "$MODULES" -mindepth 1 -maxdepth 1 -type d \
+  \( -name 'node-addon-require-builtin-*' -o -name '@koromix' \) \
+  -exec rm -rf {} + 2>/dev/null || true
+find "$MODULES/@deepseek-ai" -mindepth 1 -maxdepth 1 -type d \
+  -name 'node-addon-system-*' ! -name 'node-addon-system-android-arm64' \
+  -exec rm -rf {} + 2>/dev/null || true
+
+# Keep only the Android node-pty prebuild.
+if [[ -d "$MODULES/node-pty/prebuilds" ]]; then
+  find "$MODULES/node-pty/prebuilds" -mindepth 1 -maxdepth 1 -type d \
+    ! -name 'android-arm64' -exec rm -rf {} +
+fi
+
+# Intermediate native build trees are not runtime payloads.
+rm -rf "$MODULES/node-pty/build"
+rm -rf "$MODULES/node-addon-require-builtin/build/Release"
+rm -rf "$MODULES/@deepseek-ai/node-addon-system-darwin-arm64" \
+       "$MODULES/@deepseek-ai/node-addon-system-darwin-x64" \
+       "$MODULES/@deepseek-ai/node-addon-system-linux-arm64" \
+       "$MODULES/@deepseek-ai/node-addon-system-linux-x64"
