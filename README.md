@@ -9,13 +9,14 @@ Termux's Node.js. It is experimental and currently targets **DSH 0.3.0-rc.2**.
 ## Status
 
 - Target: `@deepseek-ai/dsh@0.3.0-rc.2`
-- Termux package: `dsh-termux@0.3.0-rc.2-termux.1`
+- Termux package: `dsh-termux@0.3.0-rc.2-termux.2`
 - Node.js: `24.23.0` (`nodejs-lts` in Termux)
 - Android: arm64, API 24+, NDK r29
-- Tested on Termux/Android 12: `dsh --version`, `dsh web` HTTP 200, and all
-  bundled native modules (see [tests/RESULTS.md](tests/RESULTS.md))
-- Release: [v0.3.0-rc.2-termux.1](https://github.com/1069982559/dsh-termux/releases/tag/v0.3.0-rc.2-termux.1)
-  (`SHA-256 6774caf7d9b1d88189a6282dd005c8c0cfd47ba5074bc5a713ba9d02c39f454b`)
+- Tested on Termux/Android 12: `dsh --version`, `dsh web` HTTP 200, all
+  bundled native modules, and Android JSONL session publication (see
+  [tests/RESULTS.md](tests/RESULTS.md))
+- Release: [v0.3.0-rc.2-termux.2](https://github.com/1069982559/dsh-termux/releases/tag/v0.3.0-rc.2-termux.2)
+  (`SHA-256 99ed366a0e366bb8f7f15e67af0e23cfc1843ba37953a55eb0ee655c88be89b5`)
 
 This is **not** an official DeepSeek build. Upstream DSH 0.3 is still a release
 candidate.
@@ -26,14 +27,14 @@ Requirements: Node.js 24, npm, `cmake`, `make`, `python3`, Android NDK r29.
 
 ```bash
 export ANDROID_NDK_HOME=/opt/android-ndk-r29
-UPSTREAM_VERSION=0.3.0-rc.2 TERMUX_REVISION=1 \
+UPSTREAM_VERSION=0.3.0-rc.2 TERMUX_REVISION=2 \
   bash scripts/build-termux.sh
 ```
 
 Result:
 
 ```text
-dist/dsh-termux-0.3.0-rc.2-termux.1.tgz
+dist/dsh-termux-0.3.0-rc.2-termux.2.tgz
 dist/dsh-termux.tgz
 dist/*.sha256
 ```
@@ -44,7 +45,7 @@ If `cmake` is not on `PATH`, set `CMAKE_BIN=/path/to/cmake`.
 
 ```bash
 pkg install nodejs-lts
-npm i -g ./dsh-termux-0.3.0-rc.2-termux.1.tgz
+npm i -g ./dsh-termux-0.3.0-rc.2-termux.2.tgz
 dsh --version
 dsh web
 ```

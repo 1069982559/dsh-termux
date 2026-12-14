@@ -4,12 +4,26 @@ Date: 2026-12-14
 
 ## Artifact
 
-- Package: `dsh-termux@0.3.0-rc.2-termux.1`
-- Tarball: `dsh-termux-0.3.0-rc.2-termux.1.tgz`
-- Size: `106,219,169` bytes
-- SHA-256: `6774caf7d9b1d88189a6282dd005c8c0cfd47ba5074bc5a713ba9d02c39f454b`
+- Package: `dsh-termux@0.3.0-rc.2-termux.2`
+- Tarball: `dsh-termux-0.3.0-rc.2-termux.2.tgz`
+- Size: `106,218,973` bytes
+- SHA-256: `99ed366a0e366bb8f7f15e67af0e23cfc1843ba37953a55eb0ee655c88be89b5`
 - Host build: g98 (arm64 Linux), Node 24.23.0, Android NDK r29
 - Target: Android arm64, API 24
+
+Revision 2 fixes the JSONL session publication patch: termux.1 replaced the
+Android hard-link call with `rename`, but did not import `rename` from
+`node:fs/promises`. `patch-dsh.mjs` now adds the import (sorted into the
+existing import list) and `verify-package.mjs` asserts it. Only JavaScript
+changed; the native modules were carried over from revision 1.
+
+Revision 2 was re-packed on g98 from the existing `build/package` tree with
+`prepare-package.mjs` and `verify-package.mjs`. A regression test on Termux
+invokes `JsonlSessionPersistence.materializePosix` for an Android session log:
+it publishes the file and leaves no temporary file. Running the same test
+against the termux.1 `index.js` fails at the `rename` call; termux.2 prints
+`ANDROID_JSONL_PUBLISH_OK`. `smoke-termux.mjs` again reported `PASS`
+(require-builtin, koffi 3.1.1, node-pty, sharp, flock, node:sqlite).
 
 ## Termux device
 
@@ -19,7 +33,7 @@ Date: 2026-12-14
 
 ```bash
 npm install --prefix "$PWD/global" --ignore-scripts --no-audit --no-fund \
-  ./dsh-termux-0.3.0-rc.2-termux.1.tgz
+  ./dsh-termux-0.3.0-rc.2-termux.2.tgz
 ```
 
 - npm result: `added 1 package in 2m`, installed tree about 454 MiB.

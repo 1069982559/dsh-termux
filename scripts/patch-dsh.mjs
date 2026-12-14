@@ -119,6 +119,27 @@ await replaceOnce(
   "session persistence: publish JSONL with rename on Android",
 );
 
+const sessionJsonlFile = join(root, sessionJsonlPath);
+const sessionJsonlSource = await readFile(sessionJsonlFile, "utf8");
+const fsPromisesImport = /^import \{ ([^}\n]+) \} from "node:fs\/promises";$/m;
+const importMatch = sessionJsonlSource.match(fsPromisesImport);
+if (!importMatch) {
+  throw new Error("session persistence: node:fs/promises import not found");
+}
+const importedNames = importMatch[1].split(",").map((name) => name.trim());
+if (!importedNames.includes("rename")) {
+  importedNames.push("rename");
+  importedNames.sort();
+  await writeFile(
+    sessionJsonlFile,
+    sessionJsonlSource.replace(
+      fsPromisesImport,
+      `import { ${importedNames.join(", ")} } from "node:fs/promises";`,
+    ),
+  );
+  console.log("patched: session persistence: import rename from node:fs/promises");
+}
+
 const terminalPath = "node_modules/@deepseek-ai/dsh-terminal-bash/lib/index.js";
 await replaceOnce(
   terminalPath,

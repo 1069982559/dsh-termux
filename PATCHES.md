@@ -31,7 +31,8 @@ the build instead of silently producing an unpatched tarball.
    local bash backend and the DeepSeek LLM provider activate.
 9. **session publication without hard links** — Android application sandboxes
    reject `link(2)` with `EACCES`. JSONL session initial publication uses a
-   same-directory `rename(2)` on Android and keeps hard links elsewhere.
+   same-directory `rename(2)` on Android (with `rename` imported from
+   `node:fs/promises`) and keeps hard links elsewhere.
 10. **Termux bash default** — DSH 0.3 defaults its local terminal to `/bin/bash`;
     the package uses `$PREFIX/bin/bash` when `PREFIX` is set.
 11. **Termux-safe CLI launcher** — upstream `lib/bin.js` starts with

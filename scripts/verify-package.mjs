@@ -34,12 +34,17 @@ const checks = [
   [join("node_modules", "koffi", "lib", "native", "base", "base.cc"), "__ANDROID_API__ < 28"],
   [join("node_modules", "koffi", "src", "koffi", "CMakeLists.txt"), "--unresolved-symbols=ignore-all"],
   [join("node_modules", "@deepseek-ai", "dsh-session-persistence-jsonl", "lib", "index.js"), 'process.platform === "android"'],
+  [
+    join("node_modules", "@deepseek-ai", "dsh-session-persistence-jsonl", "lib", "index.js"),
+    /^import \{[^}\n]*\brename\b[^}\n]*\} from "node:fs\/promises";$/m,
+  ],
   [join("node_modules", "@deepseek-ai", "node-addon-system", "lib", "flock.js"), "platform !== 'android'"],
   [join("node_modules", "@deepseek-ai", "dsh-terminal-bash", "lib", "index.js"), "process.env.PREFIX"],
 ];
 for (const [relativePath, needle] of checks) {
   const source = await readFile(join(root, relativePath), "utf8");
-  if (!source.includes(needle)) throw new Error(`missing patch marker in ${relativePath}`);
+  const present = typeof needle === "string" ? source.includes(needle) : needle.test(source);
+  if (!present) throw new Error(`missing patch marker in ${relativePath}`);
 }
 
 console.log(`verified ${manifest.name}@${manifest.version}`);
