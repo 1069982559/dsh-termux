@@ -14,6 +14,8 @@ Termux's Node.js. It is experimental and currently targets **DSH 0.3.0-rc.2**.
 - Android: arm64, API 24+, NDK r29
 - Tested on Termux/Android 12: `dsh --version`, `dsh web` HTTP 200, and all
   bundled native modules (see [tests/RESULTS.md](tests/RESULTS.md))
+- Release: [v0.3.0-rc.2-termux.1](https://github.com/1069982559/dsh-termux/releases/tag/v0.3.0-rc.2-termux.1)
+  (`SHA-256 6774caf7d9b1d88189a6282dd005c8c0cfd47ba5074bc5a713ba9d02c39f454b`)
 
 This is **not** an official DeepSeek build. Upstream DSH 0.3 is still a release
 candidate.
