@@ -54,9 +54,11 @@ the build instead of silently producing an unpatched tarball.
     enabled.
 
 15. **Runtime payload pruning** — the bundled npm tree omits source maps,
-    TypeScript sources/declarations and the package `docs/` directory; all
-    JavaScript entry points, native modules and licenses stay intact.
-    `verify-package.mjs` asserts representative removed build-only files absent.
+    TypeScript sources/declarations, package `docs/`, README/CHANGELOG text and
+    non-Android native binaries (Windows/macOS prebuilds, DLL/EXE/LIB/PDB/
+    dylib); all JavaScript entry points, Android native modules and licenses
+    stay intact. `verify-package.mjs` asserts representative removed build-only
+    files absent.
 
 ## Verified
 

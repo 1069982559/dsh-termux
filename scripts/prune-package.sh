@@ -43,3 +43,12 @@ rm -rf "$MODULES/@deepseek-ai/node-addon-system-darwin-arm64" \
 # required at runtime; removing them cuts the compressed payload substantially.
 find "$MODULES" -type f \( -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' -o -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \) -delete
 rm -rf "$PACKAGE_DIR/docs"
+
+# Package READMEs/changelogs and non-Android native binaries are not used on arm64.
+find "$MODULES" -type f \( -iname 'readme' -o -iname 'readme*.md' -o -iname 'readme*.markdown' -o -iname 'readme*.txt' -o -iname 'readme*.i18n.yaml' -o -iname 'changelog' -o -iname 'changelog*.md' -o -iname 'changelog*.txt' -o -iname 'history.md' \) -delete
+find "$MODULES" -type f \( -name '*.dll' -o -name '*.exe' -o -name '*.lib' -o -name '*.pdb' -o -name '*.dylib' \) -delete
+rm -rf "$MODULES/node-pty/third_party/conpty" \
+       "$MODULES/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/win32-arm64" \
+       "$MODULES/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/win32-x64" \
+       "$MODULES/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/darwin-arm64" \
+       "$MODULES/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/darwin-x64"

@@ -34,6 +34,9 @@ for (const relativePath of [
   "node_modules/http-proxy-agent/dist/index.js.map",
   "node_modules/http-proxy-agent/dist/index.d.ts",
   "node_modules/@anthropic-ai/sdk/src/core/credentials.ts",
+  "node_modules/openai/README.md",
+  "node_modules/node-pty/third_party/conpty",
+  "node_modules/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/win32-x64",
 ]) {
   try {
     await access(join(root, relativePath));
