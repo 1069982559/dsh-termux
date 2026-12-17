@@ -8,7 +8,12 @@ ANDROID_API="$4"
 NODE_HEADERS="$5"
 ROOT="$6"
 
-TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+case "$(uname -s)/$(uname -m)" in
+  Linux/x86_64|Linux/amd64) NDK_HOST_TAG="linux-x86_64" ;;
+  Linux/aarch64|Linux/arm64) NDK_HOST_TAG="linux-arm64" ;;
+  *) echo "Unsupported build host: $(uname -s)/$(uname -m)" >&2; exit 1 ;;
+esac
+TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$NDK_HOST_TAG/bin"
 CC_BIN="$TOOLCHAIN/aarch64-linux-android${ANDROID_API}-clang"
 CXX_BIN="$TOOLCHAIN/aarch64-linux-android${ANDROID_API}-clang++"
 NODE_INCLUDE="$NODE_HEADERS/include/node"

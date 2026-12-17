@@ -13,9 +13,15 @@ OUTPUT_DIR="$ROOT/dist"
 TERMUX_VERSION="${UPSTREAM_VERSION}-termux.${TERMUX_REVISION}"
 CMAKE_BIN="${CMAKE_BIN:-$(command -v cmake || true)}"
 
-: "${ANDROID_NDK_HOME:?ANDROID_NDK_HOME must point to Android NDK r29 or newer}"
-if [[ ! -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android${ANDROID_API}-clang" ]]; then
-  echo "Android NDK toolchain not found under $ANDROID_NDK_HOME" >&2
+: "${ANDROID_NDK_HOME:?ANDROID_NDK_HOME must point to Android NDK r31 or newer}"
+case "$(uname -s)/$(uname -m)" in
+  Linux/x86_64|Linux/amd64) NDK_HOST_TAG="linux-x86_64" ;;
+  Linux/aarch64|Linux/arm64) NDK_HOST_TAG="linux-arm64" ;;
+  *) echo "Unsupported build host: $(uname -s)/$(uname -m)" >&2; exit 1 ;;
+esac
+TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$NDK_HOST_TAG/bin"
+if [[ ! -x "$TOOLCHAIN/aarch64-linux-android${ANDROID_API}-clang" ]]; then
+  echo "Android NDK toolchain not found under $ANDROID_NDK_HOME for $NDK_HOST_TAG" >&2
   exit 1
 fi
 if [[ -z "$CMAKE_BIN" || ! -x "$CMAKE_BIN" ]]; then
@@ -23,7 +29,11 @@ if [[ -z "$CMAKE_BIN" || ! -x "$CMAKE_BIN" ]]; then
   exit 1
 fi
 
-TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+case "$(uname -m)" in
+  x86_64|amd64) HOST_ARCH="x64" ;;
+  aarch64|arm64) HOST_ARCH="arm64" ;;
+  *) HOST_ARCH="$(uname -m)" ;;
+esac
 CC_BIN="$TOOLCHAIN/aarch64-linux-android${ANDROID_API}-clang"
 CXX_BIN="$TOOLCHAIN/aarch64-linux-android${ANDROID_API}-clang++"
 
@@ -124,7 +134,7 @@ export STRIP="$TOOLCHAIN/llvm-strip"
 export npm_config_arch=arm64
 export npm_config_target_arch=arm64
 export npm_config_nodedir="$NODE_HEADERS"
-export GYP_DEFINES="OS=android target_arch=arm64 host_os=linux host_arch=x64 android_ndk_path=$ANDROID_NDK_HOME"
+export GYP_DEFINES="OS=android target_arch=arm64 host_os=linux host_arch=$HOST_ARCH android_ndk_path=$ANDROID_NDK_HOME"
 (cd "$NODE_PTY" && node "$BUILD_ROOT/tools/node_modules/node-gyp/bin/node-gyp.js" rebuild \
   --arch=arm64 --nodedir="$NODE_HEADERS")
 mkdir -p "$NODE_PTY/prebuilds/android-arm64"
