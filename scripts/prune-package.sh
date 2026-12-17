@@ -38,3 +38,8 @@ rm -rf "$MODULES/@deepseek-ai/node-addon-system-darwin-arm64" \
        "$MODULES/@deepseek-ai/node-addon-system-darwin-x64" \
        "$MODULES/@deepseek-ai/node-addon-system-linux-arm64" \
        "$MODULES/@deepseek-ai/node-addon-system-linux-x64"
+
+# Source maps, TypeScript declarations/sources and package docs are never
+# required at runtime; removing them cuts the compressed payload substantially.
+find "$MODULES" -type f \( -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' -o -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \) -delete
+rm -rf "$PACKAGE_DIR/docs"

@@ -29,6 +29,20 @@ for (const relativePath of required) {
   await access(join(root, relativePath));
 }
 
+for (const relativePath of [
+  "docs",
+  "node_modules/http-proxy-agent/dist/index.js.map",
+  "node_modules/http-proxy-agent/dist/index.d.ts",
+  "node_modules/@anthropic-ai/sdk/src/core/credentials.ts",
+]) {
+  try {
+    await access(join(root, relativePath));
+    throw new Error(`unexpected build-only payload shipped: ${relativePath}`);
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+}
+
 // B04: the Koffi build tree must not ship CMake intermediates or the duplicate
 // Release/Output copy; only build/koffi/android_arm64/koffi.node remains.
 const koffiRoot = join(root, "node_modules", "koffi", "build", "koffi", "android_arm64");

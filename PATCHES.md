@@ -53,6 +53,11 @@ the build instead of silently producing an unpatched tarball.
     to 5000 ms; existing roots keep native watching and invalidation remains
     enabled.
 
+15. **Runtime payload pruning** — the bundled npm tree omits source maps,
+    TypeScript sources/declarations and the package `docs/` directory; all
+    JavaScript entry points, native modules and licenses stay intact.
+    `verify-package.mjs` asserts representative removed build-only files absent.
+
 ## Verified
 
 - SQLite session persistence uses Node's built-in `node:sqlite`.
