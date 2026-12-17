@@ -203,3 +203,28 @@ if (profileFiles.length === 1) {
 } else {
   console.log("skipped: dsh HMR patch: upstream launcher has no patch-file watcher");
 }
+
+const clientHmrPath = "node_modules/@deepseek-ai/dsh-client-hmr/lib/index.js";
+await replaceOnce(
+  clientHmrPath,
+  `const Config = z.object({ pollIntervalMs: z.number().step(1).min(1).default(500) });`,
+  `const Config = z.object({ pollIntervalMs: z.number().step(1).min(1).default(500), watchBundles: z.boolean().default(false) });`,
+  "client-hmr: add watchBundles option (default off)",
+);
+await replaceOnce(
+  clientHmrPath,
+  `\tctx.effect(() => {
+\t\tsyncWatches();`,
+  `\tctx.effect(() => {
+\t\tif (!config.watchBundles) return;
+\t\tsyncWatches();`,
+  "client-hmr: skip bundle polling unless watchBundles is enabled",
+);
+
+const skillFilesystemPath = "node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js";
+await replaceOnce(
+  skillFilesystemPath,
+  "const DEFAULT_WATCH_POLL_INTERVAL_MS = 100;",
+  "const DEFAULT_WATCH_POLL_INTERVAL_MS = 5000;",
+  "skill-filesystem: raise watcher poll interval to 5000 ms",
+);

@@ -52,6 +52,9 @@ const checks = [
   ],
   [join("node_modules", "@deepseek-ai", "node-addon-system", "lib", "flock.js"), "platform !== 'android'"],
   [join("node_modules", "@deepseek-ai", "dsh-terminal-bash", "lib", "index.js"), "process.env.PREFIX"],
+  [join("node_modules", "@deepseek-ai", "dsh-client-hmr", "lib", "index.js"), "watchBundles: z.boolean().default(false)"],
+  [join("node_modules", "@deepseek-ai", "dsh-client-hmr", "lib", "index.js"), "if (!config.watchBundles) return;"],
+  [join("node_modules", "@deepseek-ai", "dsh-skill-filesystem", "lib", "index.js"), "DEFAULT_WATCH_POLL_INTERVAL_MS = 5000"],
 ];
 for (const [relativePath, needle] of checks) {
   const source = await readFile(join(root, relativePath), "utf8");

@@ -42,6 +42,16 @@ the build instead of silently producing an unpatched tarball.
 12. **HMR startup guard** — Older launchers require `--expose-internals` for the
     optional patch-file watcher. If that watcher is present it is gated on the
     flag; current 0.3 launchers are accepted without the patch.
+13. **Client HMR bundle polling opt-in** — `@deepseek-ai/dsh-client-hmr` polls
+    every client bundle every 500 ms by default (about 0.6% of one core while
+    idle on test1). The bundle watcher now defaults to `watchBundles:false`; the
+    `PluginEvents` stream stays mounted, and development builds can opt in with
+    `watchBundles:true`.
+14. **Skill-filesystem polling interval** — `@deepseek-ai/dsh-skill-filesystem`
+    polls missing skill roots at 100 ms by default (another 0.5-0.6% idle after
+    startup `skills/list` on test1). The default `watchPollIntervalMs` is raised
+    to 5000 ms; existing roots keep native watching and invalidation remains
+    enabled.
 
 ## Verified
 
