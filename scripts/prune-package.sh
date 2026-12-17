@@ -22,6 +22,15 @@ if [[ -d "$MODULES/node-pty/prebuilds" ]]; then
     ! -name 'android-arm64' -exec rm -rf {} +
 fi
 
+# Koffi loads only the compiled android_arm64/koffi.node at runtime. Drop the
+# CMake tree, object files, generated unity/assembly sources and the duplicate
+# Release/Output binary, but keep the node itself (and koffi's JS/source files
+# that verify-package checks for the Android patches).
+if [[ -d "$MODULES/koffi/build/koffi/android_arm64" ]]; then
+  find "$MODULES/koffi/build/koffi/android_arm64" -mindepth 1 -maxdepth 1 \
+    ! -name 'koffi.node' -exec rm -rf {} +
+fi
+
 # Intermediate native build trees are not runtime payloads.
 rm -rf "$MODULES/node-pty/build"
 rm -rf "$MODULES/node-addon-require-builtin/build/Release"

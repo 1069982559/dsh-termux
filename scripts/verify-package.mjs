@@ -29,6 +29,18 @@ for (const relativePath of required) {
   await access(join(root, relativePath));
 }
 
+// B04: the Koffi build tree must not ship CMake intermediates or the duplicate
+// Release/Output copy; only build/koffi/android_arm64/koffi.node remains.
+const koffiRoot = join(root, "node_modules", "koffi", "build", "koffi", "android_arm64");
+for (const forbidden of ["CMakeCache.txt", "Makefile", "koffi_unity.cpp", "koffi_unity.cpp.o", "Release", "CMakeFiles"]) {
+  try {
+    await access(join(koffiRoot, forbidden));
+    throw new Error(`unexpected Koffi build intermediate shipped: ${forbidden}`);
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+  }
+}
+
 const checks = [
   [join("node_modules", "koffi", "lib", "native", "base", "base.cc"), "defined(__ANDROID__)"],
   [join("node_modules", "koffi", "lib", "native", "base", "base.cc"), "__ANDROID_API__ < 28"],
