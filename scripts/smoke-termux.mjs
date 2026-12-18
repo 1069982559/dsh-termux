@@ -3,6 +3,7 @@
 import { createRequire } from "node:module";
 import { promises as fs } from "node:fs";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const root = resolve(process.argv[2] || process.cwd());
 const require = createRequire(join(root, "package.json"));
@@ -45,7 +46,9 @@ const png = await sharp({
 if (png.length === 0) throw new Error("sharp produced an empty PNG");
 checks.push(`sharp: png=${png.length} bytes`);
 
-const { tryLockExclusive } = await import("@deepseek-ai/node-addon-system/flock");
+const { tryLockExclusive } = await import(pathToFileURL(
+  join(root, "node_modules", "@deepseek-ai", "node-addon-system", "lib", "flock.js"),
+).href);
 const lockPath = join(process.env.TMPDIR || prefix, `dsh-termux-smoke-${process.pid}.lock`);
 const handle = await fs.open(lockPath, "w");
 await tryLockExclusive(handle.fd);

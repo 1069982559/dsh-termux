@@ -10,7 +10,7 @@ the build instead of silently producing an unpatched tarball.
 2. **koffi command helper** — Bionic only exposes the required `posix_spawn`
    file actions from API 28. The helper is disabled with `ENOSYS` below API 28;
    DSH's FFI path does not call it.
-3. **koffi native build** — Compiled with NDK r29, API 24, arm64 and the shared
+3. **koffi native build** — Compiled with NDK r31, API 24, arm64 and the shared
    C++ runtime. Node-API symbols are intentionally left unresolved so Android's
    loader binds them from the Node process.
 4. **node-pty native build** — Cross-compiled with node-gyp and the NDK, then
@@ -25,10 +25,11 @@ the build instead of silently producing an unpatched tarball.
    accepts the `android` platform.
 7. **sharp WASM runtime** — Sharp has no Android native package.
    `@img/sharp-wasm32` is bundled and sharp's built-in fallback uses it.
-8. **missing rc.2 packages** — the published `@deepseek-ai/dsh@0.3.0-rc.2`
-   dependency set does not pull `dsh-session-query`, `dsh-bash-local` or
-   `dsh-llm-deepseek`. They are installed explicitly so session queries, the
-   local bash backend and the DeepSeek LLM provider activate.
+8. **missing runtime packages** — the published `@deepseek-ai/dsh@0.3.0-rc.2`
+   and `0.3.0-rc.4` dependency sets do not pull `dsh-session-query`,
+   `dsh-bash-local` or `dsh-llm-deepseek`. They are installed explicitly so
+   session queries, the local bash backend and the DeepSeek LLM provider
+   activate on both targets.
 9. **session publication without hard links** — Android application sandboxes
    reject `link(2)` with `EACCES`. JSONL session initial publication uses a
    same-directory `rename(2)` on Android (with `rename` imported from
@@ -66,6 +67,6 @@ the build instead of silently producing an unpatched tarball.
 - SQLite session persistence uses Node's built-in `node:sqlite`.
 - Sharp uses `@img/sharp-wasm32`; `@img/colour` is retained because it is a
   JavaScript dependency of sharp, not a platform binary.
-- Native module smoke tests pass on Termux/Android 12; see
+- Native module smoke tests pass on Termux/Android 15; see
   [tests/RESULTS.md](tests/RESULTS.md).
 - Sandbox backends (bubblewrap/Landlock) are not available on stock Termux.
