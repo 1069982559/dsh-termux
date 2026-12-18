@@ -52,3 +52,6 @@ rm -rf "$MODULES/node-pty/third_party/conpty" \
        "$MODULES/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/win32-x64" \
        "$MODULES/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/darwin-arm64" \
        "$MODULES/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/darwin-x64"
+
+# Experimental plugin bundles are opt-in and not part of the Geek profiles.
+find "$MODULES/@deepseek-ai" -mindepth 1 -maxdepth 1 -type d -name 'dsh-experimental-*' -exec rm -rf {} +

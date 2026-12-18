@@ -56,8 +56,9 @@ the build instead of silently producing an unpatched tarball.
 15. **Runtime payload pruning** — the bundled npm tree omits source maps,
     TypeScript sources/declarations, package `docs/`, README/CHANGELOG text and
     non-Android native binaries (Windows/macOS prebuilds, DLL/EXE/LIB/PDB/
-    dylib); all JavaScript entry points, Android native modules and licenses
-    stay intact. `verify-package.mjs` asserts representative removed build-only
+    dylib) and optional `@deepseek-ai/dsh-experimental-*` plugin bundles; all
+    active profile bundles, JavaScript entry points, Android native modules and
+    licenses stay intact. `verify-package.mjs` asserts representative removed build-only
     files absent.
 
 ## Verified
