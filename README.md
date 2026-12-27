@@ -43,11 +43,21 @@ If `cmake` is not on `PATH`, set `CMAKE_BIN=/path/to/cmake`.
 
 ## Install in Termux（在 Termux 上安装）
 
+> **未发布到 npm。** 本仓库编译的 `dsh-termux@0.4.0-rc.1-termux.2` 只通过 GitHub
+> Release 提供；npm 上的 `dsh-termux@0.2.2` 属于另一个仓库
+> （`Verchiel666/dsh-termux`），不是本包，请勿执行 `npm i -g dsh-termux`。
+> 请先从下方 Release 链接下载 tarball，再本地安装。
+
+- 仓库：<https://github.com/1069982559/dsh-termux>
+- Release：
+  <https://github.com/1069982559/dsh-termux/releases/tag/v0.4.0-rc.1-termux.2>
+- Tarball 直链：
+  <https://github.com/1069982559/dsh-termux/releases/download/v0.4.0-rc.1-termux.2/dsh-termux-0.4.0-rc.1-termux.2.tgz>
+
 前置条件：Android arm64（API 24+）、可用的 Termux（建议使用 F-Droid 或
 Termux GitHub Releases 的版本），以及用于安装 Node.js 和下载离线包的网络。
 
-1. 在手机浏览器打开
-   [Release 页面](https://github.com/1069982559/dsh-termux/releases/tag/v0.4.0-rc.1-termux.2)，
+1. 在手机浏览器打开上面的 Release 链接（或直接使用 tarball 直链），
    下载 `dsh-termux-0.4.0-rc.1-termux.2.tgz` 到手机的 `Downloads` 目录。
 2. 打开 Termux，执行：
 
@@ -65,6 +75,12 @@ dsh --version             # 应输出 0.4.0-rc.1
 - 离线包内含 619 个依赖和 Android arm64 原生模块，`npm i -g` 不会联网拉取依赖；
   只有 `pkg install nodejs-lts` 需要网络。
 - 如果离线包不在 `Downloads`，进入实际目录后使用对应文件路径。
+- 也可以直接在 Termux 中下载 tarball（需要 `curl`）：
+
+  ```bash
+  pkg install curl
+  curl -LO https://github.com/1069982559/dsh-termux/releases/download/v0.4.0-rc.1-termux.2/dsh-termux-0.4.0-rc.1-termux.2.tgz
+  ```
 - 安装会把 `dsh` 链接到 Termux 的 `$PREFIX/bin`；若提示找不到 `dsh`，
   重新打开一个 Termux 会话再试。
 - 包内的 `bin/dsh` wrapper 会自动设置 `DSH_TERMUX_ABWRAP` 与 `TMPDIR`，
