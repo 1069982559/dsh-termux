@@ -25,11 +25,11 @@ the build instead of silently producing an unpatched tarball.
    accepts the `android` platform.
 7. **sharp WASM runtime** — Sharp has no Android native package.
    `@img/sharp-wasm32` is bundled and sharp's built-in fallback uses it.
-8. **missing runtime packages** — the published `@deepseek-ai/dsh@0.3.0-rc.2`
-   and `0.3.0-rc.4` dependency sets do not pull `dsh-session-query`,
-   `dsh-bash-local` or `dsh-llm-deepseek`. They are installed explicitly so
-   session queries, the local bash backend and the DeepSeek LLM provider
-   activate on both targets.
+8. **missing runtime packages** — the published `@deepseek-ai/dsh@0.3.0-rc.2`,
+   `0.3.0-rc.4` and `0.4.0-rc.1` dependency sets do not pull
+   `dsh-session-query`, `dsh-bash-local` or `dsh-llm-deepseek`. They are
+   installed explicitly so session queries, the local bash backend and the
+   DeepSeek LLM provider activate on both targets.
 9. **session publication without hard links** — Android application sandboxes
    reject `link(2)` with `EACCES`. JSONL session initial publication uses a
    same-directory `rename(2)` on Android (with `rename` imported from
@@ -40,9 +40,12 @@ the build instead of silently producing an unpatched tarball.
     `#!/usr/bin/env node`, which stock Android does not provide. The package
     ships a `bin/dsh` wrapper using `/system/bin/sh` and resolves `node` from
     `PATH` (falling back to `$PREFIX/bin/node`).
-12. **HMR startup guard** — Older launchers require `--expose-internals` for the
-    optional patch-file watcher. If that watcher is present it is gated on the
-    flag; current 0.3 launchers are accepted without the patch.
+12. **HMR startup guard (legacy 0.3 launchers only)** — Older launchers
+    unconditionally load the HMR service and patch-file watcher; if that watcher
+    is present it is gated on `--expose-internals`. DSH 0.4 ships the HMR service
+    in `@deepseek-ai/dsh-hmr`, which already checks `--expose-internals` itself,
+    so the build skips this legacy patch when the launcher has no patch-file
+    watcher.
 13. **Client HMR bundle polling opt-in** — `@deepseek-ai/dsh-client-hmr` polls
     every client bundle every 500 ms by default (about 0.6% of one core while
     idle on test1). The bundle watcher now defaults to `watchBundles:false`; the

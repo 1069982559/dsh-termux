@@ -4,21 +4,21 @@ Termux/Android arm64 packaging for [DSH (DeepSeek Harness)](https://github.com/d
 
 This repository builds a self-contained offline npm tarball from the published
 `@deepseek-ai/dsh` package, with Android native modules compiled against
-Termux's Node.js. It is experimental and currently targets **DSH 0.3.0-rc.4**.
+Termux's Node.js. It is experimental and currently targets **DSH 0.4.0-rc.1**.
 
 ## Status
 
-- Target: `@deepseek-ai/dsh@0.3.0-rc.4`
-- Termux package: `dsh-termux@0.3.0-rc.4-termux.1`
-- Node.js: `24.23.0` (`nodejs-lts` in Termux)
+- Target: `@deepseek-ai/dsh@0.4.0-rc.1`
+- Termux package: `dsh-termux@0.4.0-rc.1-termux.1`
+- Node.js: `24.24.0` (`nodejs-lts` in Termux; upstream requires `^24.22.3`)
 - Android: arm64, API 24+, NDK r31 (arm64 host supported)
 - Tested on Termux/Android 15: `dsh --version`, `dsh web` HTTP 200 and client
   bundles, all bundled native modules, and Android JSONL session publication
   (see [tests/RESULTS.md](tests/RESULTS.md))
-- Release: [v0.3.0-rc.4-termux.1](https://github.com/1069982559/dsh-termux/releases/tag/v0.3.0-rc.4-termux.1)
-  (`SHA-256 a0e936e18682e89cadfdd0d031beacd91e412b61f8f0de4adab96bb15f645045`)
+- Artifact: `dsh-termux-0.4.0-rc.1-termux.1.tgz` (39,000,675 bytes,
+  `SHA-256 4c6e560c8a2a862aba2bbc716e9c059310e8a2458b8d7d8708fcc671cecae7e3`)
 
-This is **not** an official DeepSeek build. Upstream DSH 0.3 is still a release
+This is **not** an official DeepSeek build. Upstream DSH 0.4 is still a release
 candidate.
 
 ## Build on Linux (g98)
@@ -27,14 +27,14 @@ Requirements: Node.js 24, npm, `cmake`, `make`, `python3`, Android NDK r31.
 
 ```bash
 export ANDROID_NDK_HOME=/opt/android-ndk-r31
-UPSTREAM_VERSION=0.3.0-rc.4 TERMUX_REVISION=1 \
+UPSTREAM_VERSION=0.4.0-rc.1 TERMUX_REVISION=1 \
   bash scripts/build-termux.sh
 ```
 
 Result:
 
 ```text
-dist/dsh-termux-0.3.0-rc.4-termux.1.tgz
+dist/dsh-termux-0.4.0-rc.1-termux.1.tgz
 dist/dsh-termux.tgz
 dist/*.sha256
 ```
@@ -45,7 +45,7 @@ If `cmake` is not on `PATH`, set `CMAKE_BIN=/path/to/cmake`.
 
 ```bash
 pkg install nodejs-lts
-npm i -g ./dsh-termux-0.3.0-rc.4-termux.1.tgz
+npm i -g ./dsh-termux-0.4.0-rc.1-termux.1.tgz
 dsh --version
 dsh web
 ```
