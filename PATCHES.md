@@ -65,6 +65,18 @@ the build instead of silently producing an unpatched tarball.
     licenses stay intact. `verify-package.mjs` asserts representative removed build-only
     files absent.
 
+16. **Bundled abwrap sandbox runner** — the package ships `bin/abwrap` built
+    from dukmu/abwrap-android `3.0.4` plus
+    `0001-preserve-inherited-cwd.patch` (MIT; license and notice in
+    `third_party/abwrap/`), and injects into the `dsh-base` profile:
+    `runnerCommand` pointing at `DSH_TERMUX_ABWRAP` (set by `bin/dsh` to the
+    bundled binary) and `runnerFailureSignatures: ["abwrap: "]`. `bin/dsh`
+    also provides a `TMPDIR` fallback to `$PREFIX/tmp` because abwrap needs a
+    writable session root even when the Termux login environment is absent.
+    The official `dsh-sandbox-local` provider still emits the upstream bwrap
+    profile arguments; abwrap enforces the file-write boundary in userspace.
+    This provides no network, PID or UID isolation.
+
 ## Verified
 
 - SQLite session persistence uses Node's built-in `node:sqlite`.
@@ -72,4 +84,8 @@ the build instead of silently producing an unpatched tarball.
   JavaScript dependency of sharp, not a platform binary.
 - Native module smoke tests pass on Termux/Android 15; see
   [tests/RESULTS.md](tests/RESULTS.md).
-- Sandbox backends (bubblewrap/Landlock) are not available on stock Termux.
+- Sandbox: bundled abwrap `3.0.4` provides the userspace file-write boundary
+  on stock Termux. The official provider’s `workspace-write` policy allowed an
+  inside-workspace write (`WRITE-OK`) and rejected an outside write with
+  `Read-only file system` on test1; see [tests/RESULTS.md](tests/RESULTS.md).
+  Bubblewrap/Landlock and network/PID/UID isolation remain unavailable.

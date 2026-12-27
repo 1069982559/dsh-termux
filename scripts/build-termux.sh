@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 UPSTREAM_VERSION="${UPSTREAM_VERSION:-0.4.0-rc.1}"
-TERMUX_REVISION="${TERMUX_REVISION:-1}"
+TERMUX_REVISION="${TERMUX_REVISION:-2}"
 NODE_TARGET_VERSION="${NODE_TARGET_VERSION:-24.24.0}"
 ANDROID_API="${ANDROID_API:-24}"
 ANDROID_ABI="${ANDROID_ABI:-arm64-v8a}"
@@ -53,12 +53,12 @@ cat > "$BUILD_ROOT/package.json" <<JSON
 }
 JSON
 
-echo "[1/9] Installing upstream dependency tree for Android arm64"
+echo "[1/10] Installing upstream dependency tree for Android arm64"
 npm install --prefix "$BUILD_ROOT" --ignore-scripts --include=optional \
   --os=android --cpu=arm64 --no-audit --no-fund
 
 SHARP_VERSION="$(node -p "require('$BUILD_ROOT/node_modules/sharp/package.json').version")"
-echo "[2/9] Installing sharp WASM runtime and keeping JS dependency tree"
+echo "[2/10] Installing sharp WASM runtime and keeping JS dependency tree"
 npm install --prefix "$BUILD_ROOT" --ignore-scripts --no-save --force \
   --os=android --cpu=arm64 --no-audit --no-fund \
   "sharp@$SHARP_VERSION" "@img/sharp-wasm32@$SHARP_VERSION"
@@ -78,10 +78,10 @@ mkdir -p "$PACKAGE_DIR/node_modules"
 cp -a "$BUILD_ROOT/node_modules/." "$PACKAGE_DIR/node_modules/"
 rm -rf "$PACKAGE_DIR/node_modules/@deepseek-ai/dsh"
 
-echo "[3/9] Applying DSH, session persistence and shell patches"
+echo "[3/10] Applying DSH, session persistence and shell patches"
 node "$ROOT/scripts/patch-dsh.mjs" "$PACKAGE_DIR"
 
-echo "[4/9] Fetching Node headers and node-addon-api"
+echo "[4/10] Fetching Node headers and node-addon-api"
 NODE_HEADERS="$BUILD_ROOT/node-headers"
 rm -rf "$NODE_HEADERS" "$BUILD_ROOT/headers-download" "$BUILD_ROOT/naa-download" "$BUILD_ROOT/node-addon-api"
 mkdir -p "$BUILD_ROOT/headers-download" "$BUILD_ROOT/naa-download"
@@ -94,7 +94,7 @@ curl -fsSL "https://registry.npmjs.org/node-addon-api/-/node-addon-api-8.9.0.tgz
 mv "$BUILD_ROOT/naa-download/package" "$BUILD_ROOT/node-addon-api"
 rm -rf "$BUILD_ROOT/headers-download" "$BUILD_ROOT/naa-download"
 
-echo "[5/9] Building koffi for Android arm64"
+echo "[5/10] Building koffi for Android arm64"
 KOFFI="$PACKAGE_DIR/node_modules/koffi"
 REAL_CMAKE="$CMAKE_BIN"
 mkdir -p "$BUILD_ROOT/cmake-wrapper"
@@ -117,7 +117,7 @@ PATH="$BUILD_ROOT/cmake-wrapper:$PATH" node "$KOFFI/cnoke.cjs" \
 
 test -f "$KOFFI/build/koffi/android_arm64/koffi.node"
 
-echo "[6/9] Building node-pty for Android arm64"
+echo "[6/10] Building node-pty for Android arm64"
 NODE_PTY="$PACKAGE_DIR/node_modules/node-pty"
 npm install --prefix "$BUILD_ROOT/tools" --ignore-scripts --no-audit --no-fund "node-gyp@12.4.0"
 
@@ -143,14 +143,21 @@ rm -rf "$NODE_PTY/build"
 mv "$NODE_PTY/binding.gyp.upstream" "$NODE_PTY/binding.gyp"
 trap - EXIT
 
-echo "[7/9] Building require-builtin and node-addon-system Android addons"
+echo "[7/10] Building require-builtin and node-addon-system Android addons"
 bash "$ROOT/scripts/build-native-addons.sh" \
   "$PACKAGE_DIR" "$BUILD_ROOT" "$ANDROID_NDK_HOME" "$ANDROID_API" "$NODE_HEADERS" "$ROOT"
 
-echo "[8/9] Pruning non-Android optional binaries"
+echo "[8/10] Pruning non-Android optional binaries"
 bash "$ROOT/scripts/prune-package.sh" "$PACKAGE_DIR"
 
-echo "[9/9] Preparing and packing dsh-termux"
+echo "[9/10] Bundling abwrap workspace sandbox"
+mkdir -p "$PACKAGE_DIR/bin" "$PACKAGE_DIR/third_party/abwrap"
+install -m 0755 "$ROOT/native/abwrap/abwrap" "$PACKAGE_DIR/bin/abwrap"
+install -m 0644 "$ROOT/native/abwrap/LICENSE" "$PACKAGE_DIR/third_party/abwrap/LICENSE"
+install -m 0644 "$ROOT/native/abwrap/NOTICE.md" "$PACKAGE_DIR/third_party/abwrap/NOTICE.md"
+install -m 0644 "$ROOT/native/abwrap/0001-preserve-inherited-cwd.patch" "$PACKAGE_DIR/third_party/abwrap/0001-preserve-inherited-cwd.patch"
+
+echo "[10/10] Preparing and packing dsh-termux"
 node "$ROOT/scripts/prepare-package.mjs" "$PACKAGE_DIR" "$TERMUX_VERSION"
 node "$ROOT/scripts/verify-package.mjs" "$PACKAGE_DIR" "$TERMUX_VERSION"
 
@@ -158,12 +165,17 @@ file "$NODE_PTY/prebuilds/android-arm64/pty.node" | grep -F "ARM aarch64"
 file "$KOFFI/build/koffi/android_arm64/koffi.node" | grep -F "ARM aarch64"
 file "$PACKAGE_DIR/node_modules/node-addon-require-builtin/build/napi/napi-v9-android-arm64/require_builtin.node" | grep -F "ARM aarch64"
 file "$PACKAGE_DIR/node_modules/@deepseek-ai/node-addon-system-android-arm64/bin/system.node" | grep -F "ARM aarch64"
+file "$PACKAGE_DIR/bin/abwrap" | grep -F "ARM aarch64"
 
 (cd "$BUILD_ROOT" && tar -czf "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" package)
 tar -tzf "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" \
   | grep -Fx "package/node_modules/node-pty/prebuilds/android-arm64/pty.node"
 tar -tzf "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" \
   | grep -Fx "package/node_modules/@deepseek-ai/dsh-session-query/package.json"
+tar -tzf "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" \
+  | grep -Fx "package/bin/abwrap"
+tar -tzf "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" \
+  | grep -Fx "package/third_party/abwrap/LICENSE"
 (cd "$OUTPUT_DIR" && sha256sum "dsh-termux-${TERMUX_VERSION}.tgz" > "dsh-termux-${TERMUX_VERSION}.tgz.sha256")
 cp "$OUTPUT_DIR/dsh-termux-${TERMUX_VERSION}.tgz" "$OUTPUT_DIR/dsh-termux.tgz"
 printf '%s\n' "$UPSTREAM_VERSION" > "$OUTPUT_DIR/upstream-version.txt"

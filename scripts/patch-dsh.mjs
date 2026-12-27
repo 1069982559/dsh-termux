@@ -148,6 +148,17 @@ await replaceOnce(
   "terminal bash: use Termux bash default",
 );
 
+const baseProfilePath = "node_modules/@deepseek-ai/dsh-base/cordis.patch.yml";
+const baseProfileFile = join(root, baseProfilePath);
+const baseProfile = await readFile(baseProfileFile, "utf8");
+const sandboxEntry = "    - id: sandbox\n      name: '@deepseek-ai/dsh-sandbox-local'";
+if (baseProfile.split(sandboxEntry).length !== 2) {
+  throw new Error("sandbox entry: expected exactly one match in " + baseProfilePath);
+}
+const sandboxConfig = (await readFile(new URL("../native/abwrap/sandbox-config.yml", import.meta.url), "utf8")).trimEnd();
+await writeFile(baseProfileFile, baseProfile.replace(sandboxEntry, sandboxEntry + "\n      config:\n" + sandboxConfig));
+console.log("patched: sandbox: use bundled abwrap runner");
+
 const profileFiles = [];
 const { readdir } = await import("node:fs/promises");
 for (const name of await readdir(join(root, "lib"))) {

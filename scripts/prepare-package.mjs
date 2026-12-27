@@ -60,6 +60,9 @@ await writeFile(wrapperPath, `#!/system/bin/sh
 set -e
 self=$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")
 dir=$(dirname "$self")
+root=$(cd "$dir/.." && pwd)
+export DSH_TERMUX_ABWRAP="\${DSH_TERMUX_ABWRAP:-$root/bin/abwrap}"
+export TMPDIR="\${TMPDIR:-\${PREFIX:-/data/data/com.termux/files/usr}/tmp}"
 if command -v node >/dev/null 2>&1; then
   exec node "$dir/../lib/bin.js" "$@"
 fi
