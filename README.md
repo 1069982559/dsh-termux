@@ -41,14 +41,57 @@ dist/*.sha256
 
 If `cmake` is not on `PATH`, set `CMAKE_BIN=/path/to/cmake`.
 
-## Install in Termux
+## Install in Termux（在 Termux 上安装）
+
+前置条件：Android arm64（API 24+）、可用的 Termux（建议使用 F-Droid 或
+Termux GitHub Releases 的版本），以及用于安装 Node.js 和下载离线包的网络。
+
+1. 在手机浏览器打开
+   [Release 页面](https://github.com/1069982559/dsh-termux/releases/tag/v0.4.0-rc.1-termux.2)，
+   下载 `dsh-termux-0.4.0-rc.1-termux.2.tgz` 到手机的 `Downloads` 目录。
+2. 打开 Termux，执行：
 
 ```bash
+pkg update
 pkg install nodejs-lts
+termux-setup-storage      # 按 Android 提示允许存储权限
+cd ~/storage/downloads
 npm i -g ./dsh-termux-0.4.0-rc.1-termux.2.tgz
-dsh --version
-dsh web
+dsh --version             # 应输出 0.4.0-rc.1
 ```
+
+说明：
+
+- 离线包内含 619 个依赖和 Android arm64 原生模块，`npm i -g` 不会联网拉取依赖；
+  只有 `pkg install nodejs-lts` 需要网络。
+- 如果离线包不在 `Downloads`，进入实际目录后使用对应文件路径。
+- 安装会把 `dsh` 链接到 Termux 的 `$PREFIX/bin`；若提示找不到 `dsh`，
+  重新打开一个 Termux 会话再试。
+- 包内的 `bin/dsh` wrapper 会自动设置 `DSH_TERMUX_ABWRAP` 与 `TMPDIR`，
+  无需手动配置。
+
+## Open and use（打开与使用）
+
+```bash
+dsh web --no-open
+```
+
+终端会输出类似下面的地址：
+
+```text
+dsh web: http://127.0.0.1:41775/?token=<...>
+```
+
+- 复制完整地址（包含 `?token=...`）到手机浏览器打开。`127.0.0.1` 仅在手机
+  本机可访问；带 token 的地址用于本机登录，不要对外分享。
+- 首次打开按页面引导登录 DeepSeek 账号或配置模型 API Key；之后可在**设置 → 模型**
+  中管理模型和凭据。
+- 进入界面后选择或添加工作区，新建会话，输入任务即可开始使用。`dsh web` 进程需要
+  保持运行，使用浏览器期间不要关闭 Termux 中的该进程。
+- 直接运行 `dsh web` 会尝试自动打开默认浏览器；Termux 环境若无法自动打开，会
+  提示使用终端打印的 URL。教程推荐 `--no-open` 后手动复制地址。
+- 默认文件权限为 `workspace-write`：工作区内可写，工作区外写入会被 abwrap
+  拒绝；详见 [Sandbox](#sandbox)。
 
 The package ships a `bin/dsh` wrapper using `/system/bin/sh`, because stock
 Android does not provide `/usr/bin/env` for the upstream shebang.
